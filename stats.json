@@ -1,0 +1,36 @@
+{
+ "current_streak": 5,
+ "longest_streak": 6,
+ "active_days": 81,
+ "days": 366,
+ "busiest_weekday": "Tuesday",
+ "stars": 1,
+ "public_repos": 4,
+ "followers": 5,
+ "languages": [
+  [
+   "HTML",
+   0.5793
+  ],
+  [
+   "JavaScript",
+   0.2771
+  ],
+  [
+   "CSS",
+   0.064
+  ],
+  [
+   "Less",
+   0.0289
+  ],
+  [
+   "PHP",
+   0.0231
+  ],
+  [
+   "Other",
+   0.0276
+  ]
+ ]
+}

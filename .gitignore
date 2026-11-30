@@ -1,0 +1,15 @@
+# local preview only
+preview.html
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# secrets
+.env

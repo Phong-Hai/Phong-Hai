@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phong · Developers</title>
+<meta name="description" content="Phong — Odoo developer. Interactive profile in the style of Odoo 20.">
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, "Noto Sans", Arial, sans-serif;
+    --text: #212529; --muted: #6c757d; --muted2: #495057; --bg: #f8f9fa; --white: #fff;
+    --border: #dee2e6; --border2: #ced4da; --primary: #714B67; --primary-h: #624159;
+    --link: #017e84; --teal-soft: #e6f2f3; --hover: #e9ecef;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  svg.i { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* navbar (transparent in Odoo 20) */
+  .navbar { height: 46px; display: flex; align-items: center; gap: 2px; padding: 0 10px; position: sticky; top: 0; z-index: 30; background: var(--bg); }
+  .brand { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 8px; border-radius: 6px; font-size: 16.8px; }
+  .brand:hover { background: var(--hover); }
+  .menu { background: none; border: 0; padding: 5px 8px; border-radius: 6px; font-size: 14px; }
+  .menu:hover, .menu.on { background: var(--hover); }
+  .navbar .sp { flex: 1; }
+  .sys { display: flex; align-items: center; gap: 4px; }
+  .sysbtn { position: relative; background: none; border: 0; width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; color: var(--text); }
+  .sysbtn:hover { background: var(--hover); text-decoration: none; }
+  .sysbtn .badge { position: absolute; top: 1px; right: 0; background: #ef4444; color: #fff; font-size: 9.8px; border-radius: 800px; padding: 1px 4px; line-height: 1.2; }
+  .company { font-size: 14px; padding: 0 8px; }
+  @media (max-width: 700px) { .company, .menu { display: none; } }
+  .me { width: 28px; height: 28px; border-radius: 6px; overflow: hidden; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 600; }
+  .me img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* control panel */
+  .cp { display: flex; align-items: center; gap: 10px; padding: 6px 12px 8px; flex-wrap: wrap; }
+  .crumbs { display: flex; flex-direction: column; line-height: 1.25; }
+  .crumbs a { font-size: 13px; }
+  .crumbs b { font-weight: 400; font-size: 14px; }
+  .crumbs.single b { font-size: 16.8px; }
+  .btn { border-radius: 6px; padding: 5px 10px; font-size: 14px; font-weight: 500; border: 1px solid transparent; line-height: 1.4; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-h); text-decoration: none; }
+  .btn-secondary { background: var(--white); border-color: var(--border2); color: var(--text); }
+  .btn-secondary:hover { background: var(--hover); text-decoration: none; }
+  .btn-new { background: var(--white); border-color: var(--primary); color: var(--primary); }
+  .btn-new:hover { background: #f4eff3; text-decoration: none; }
+  .cp .sp { flex: 1; }
+  .statbtns { display: flex; flex-wrap: wrap; }
+  .stat { display: flex; align-items: center; gap: 8px; background: var(--white); border: 1px solid var(--border2); margin-left: -1px; padding: 0 12px;
+    height: 34px; min-width: 96px; text-align: left; }
+  .stat:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+  .stat:last-child { border-radius: 0 6px 6px 0; }
+  .stat:hover { background: var(--hover); position: relative; z-index: 1; }
+  .stat svg.i { width: 18px; height: 18px; color: var(--muted2); }
+  .stat span { display: flex; flex-direction: column; line-height: 1.15; font-size: 12px; }
+  .stat span b { color: var(--primary); font-weight: 500; }
+  .pager { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .pager button { background: var(--white); border: 1px solid var(--border2); border-radius: 6px; width: 30px; height: 30px; display: grid; place-items: center; }
+
+  /* form */
+  .formwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 38%); align-items: start; }
+  @media (max-width: 1050px) { .formwrap { grid-template-columns: 1fr; } }
+  .statusbar { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px; flex-wrap: wrap; }
+  .statusbar .sp { flex: 1; }
+  .seg { display: flex; border: 1px solid var(--border2); border-radius: 6px; background: var(--white); overflow: hidden; }
+  .seg button { background: none; border: 0; border-left: 1px solid var(--border2); padding: 4px 12px; font-size: 13.5px; }
+  .seg button:first-child { border-left: 0; }
+  .seg button:hover { background: var(--hover); }
+  .seg button.on { background: var(--teal-soft); color: var(--link); font-weight: 600; box-shadow: inset 0 -2px var(--link); }
+  .sheet { background: var(--white); border: 1px solid var(--border); border-radius: 8px; margin: 0 12px 16px; padding: 24px 20px 28px; }
+  .head { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .avatar { position: relative; width: 112px; height: 112px; border-radius: 6px; flex: none; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 46px; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+  .presence { position: absolute; left: -5px; top: 8px; width: 13px; height: 13px; border-radius: 50%; background: #f59e0b; border: 2px solid #fff; }
+  .title { flex: 1; min-width: 240px; }
+  .title h1 { margin: -4px 0 4px; font-size: 33.6px; font-weight: 500; color: #000; line-height: 1.2; }
+  .title .job { color: var(--muted2); font-size: 15px; margin-bottom: 8px; }
+  .line { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+  .line svg.i { color: var(--muted2); }
+  .ph { color: #adb5bd; }
+  .ribbon { border: 1px solid #22c55e; color: #15803d; border-radius: 999px; padding: 3px 12px; font-size: 13px; white-space: nowrap; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { border-radius: 999px; padding: 0 8px; font-size: 12px; line-height: 20px; border: 1px solid transparent; }
+  .t1 { background: #fbe4d5; color: #8a4a1f; border-color: #f2c4a5; } .t2 { background: #d6f0f5; color: #1f6e7d; border-color: #a9dbe5; }
+  .t3 { background: #ece0f5; color: #6b3d8c; border-color: #d4bce6; } .t4 { background: #e0ecd3; color: #496b2a; border-color: #c4dbae; }
+  .t5 { background: #fde2e4; color: #a33b4a; border-color: #f6bcc3; } .t6 { background: #dfe7fb; color: #36509c; border-color: #bccbf3; }
+  .t7 { background: #fff3c4; color: #7a5d00; border-color: #f2df8f; }
+
+  .nb { display: flex; flex-wrap: wrap; margin: 26px -20px 0; padding: 0 20px; border-bottom: 1px solid var(--border); }
+  .nb button { background: var(--bg); border: 1px solid var(--border); border-bottom: 0; margin-right: -1px; padding: 8px 16px; border-radius: 6px 6px 0 0; font-size: 14px; position: relative; top: 1px; }
+  .nb button:hover { background: var(--hover); }
+  .nb button.on { background: var(--white); color: var(--primary); border-top-color: var(--primary); box-shadow: inset 0 1px var(--primary); z-index: 1; }
+  .pane { display: none; padding-top: 22px; animation: fade .2s; }
+  .pane.on { display: block; }
+  @keyframes fade { from { opacity: 0; } }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  .sep { font-size: 13px; font-weight: 700; color: var(--muted2); text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 2px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: end; }
+  .sep a { text-transform: none; font-weight: 500; }
+  .grp { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; align-items: baseline; margin-bottom: 18px; }
+  .grp > b { font-weight: 500; }
+  .rtype { margin: 4px 0 8px; font-size: 15px; }
+  .tl { border-left: 1px solid var(--border2); margin: 0 0 8px 4px; padding-left: 14px; }
+  .ti { position: relative; padding: 0 0 18px; }
+  .ti::before { content: ""; position: absolute; left: -19px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #1aa7af; }
+  .ti small { font-weight: 600; font-size: 12px; }
+  .ti h4 { margin: 2px 0 0; font-size: 16px; font-weight: 500; }
+  .ti p { margin: 2px 0 0; color: var(--muted2); }
+  .skills { width: 100%; border-collapse: collapse; }
+  .skills th { text-align: left; font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .skills td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  .lvl { display: flex; align-items: center; gap: 10px; }
+  .lvl i { flex: 1; height: 7px; background: #e9ecef; border-radius: 4px; overflow: hidden; display: block; max-width: 90px; }
+  .lvl i::after { content: ""; display: block; height: 100%; width: var(--w); background: var(--primary); border-radius: 4px; }
+  .lvl b { font-size: 12px; min-width: 44px; text-align: right; }
+
+  /* chatter */
+  .chatter { background: var(--bg); padding: 0 16px 20px; position: sticky; top: 46px; max-height: calc(100vh - 46px); overflow: auto; }
+  .ch-top { display: flex; gap: 6px; padding: 0 0 12px; align-items: center; flex-wrap: wrap; }
+  .day { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; margin: 6px 0 10px; }
+  .day::before, .day::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .msg { display: flex; gap: 10px; padding: 6px 0; animation: fade .3s; }
+  .msg .av { width: 36px; height: 36px; border-radius: 6px; overflow: hidden; flex: none; background: var(--primary); }
+  .msg .av img { width: 100%; height: 100%; }
+  .msg .who b { font-weight: 600; }
+  .msg .who small { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  .msg .arrow { color: var(--muted); margin: 0 4px; }
+  .msg .fld { color: var(--muted); font-style: italic; }
+  .msg .new { color: var(--link); font-weight: 600; }
+
+  /* kanban */
+  .search { flex: 0 1 490px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--border2); border-radius: 999px; padding: 6px 14px; background: var(--white); margin: 0 auto; color: var(--muted); }
+  .search:focus-within { border-color: var(--link); box-shadow: 0 0 0 .2rem #017e8426; }
+  .search input { border: 0; outline: 0; background: none; font: inherit; width: 100%; color: var(--text); }
+  .search .facet { background: var(--teal-soft); color: var(--link); border-radius: 999px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+  .views { display: flex; border: 1px solid var(--border2); border-radius: 6px; overflow: hidden; background: var(--white); }
+  .views button { background: none; border: 0; width: 32px; height: 30px; display: grid; place-items: center; border-left: 1px solid var(--border2); color: var(--muted2); }
+  .views button:first-child { border-left: 0; }
+  .views button.on { background: var(--hover); color: var(--text); }
+  .kwrap { display: grid; grid-template-columns: 210px 1fr; gap: 12px; padding: 0 12px 24px; }
+  @media (max-width: 760px) { .kwrap { grid-template-columns: 1fr; } }
+  .spanel h5 { margin: 12px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .spanel button { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; border-radius: 6px; padding: 4px 12px; text-align: left; }
+  .spanel button:hover { background: var(--hover); }
+  .spanel button.on { background: var(--teal-soft); font-weight: 600; }
+  .spanel button small { color: var(--muted); }
+  .kanban { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-content: start; }
+  .kcard { display: flex; background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; color: var(--text); min-height: 136px; transition: box-shadow .15s; }
+  .kcard:hover { box-shadow: 0 4px 14px #0000001a; text-decoration: none; }
+  .kimg { width: 84px; flex: none; display: grid; place-items: center; font-size: 46px; color: #fff; }
+  .kbody { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .kbody b { font-weight: 500; font-size: 15px; }
+  .kbody .line { padding: 1px 0; font-size: 13px; gap: 8px; }
+  .kfoot { margin-top: auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .okbadge { border: 1px solid #22c55e; color: #15803d; border-radius: 999px; padding: 0 8px; font-size: 12px; }
+
+  /* list */
+  .list { margin: 0 12px 24px; background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow: auto; }
+  .list table { width: 100%; border-collapse: collapse; }
+  .list th, .list td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .list th { font-weight: 700; }
+  .list tr:hover td { background: var(--bg); }
+  .list tr:last-child td { border-bottom: 0; }
+
+  /* home menu */
+  .home { min-height: calc(100vh - 46px); background-image: radial-gradient(#0000000f 1px, transparent 1px); background-size: 18px 18px; padding: 30px 12px 60px; }
+  .apps { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 22px 8px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; font-size: 14px; color: var(--text); }
+  .app:hover { text-decoration: none; }
+  .app .ico { width: 70px; height: 70px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px #0000002e, 0 0 0 1px #0000000d; display: grid; place-items: center; transition: transform .15s, box-shadow .15s; }
+  .app:hover .ico { transform: translateY(-2px); box-shadow: 0 6px 14px #00000026, 0 0 0 1px #0000000d; }
+  .banner { max-width: 700px; margin: 0 auto 26px; background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; border-radius: 6px; padding: 10px 16px; text-align: center; }
+
+  .view { display: none; }
+  .view.on { display: block; }
+
+  #toasts { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: #fff; border: 1px solid var(--border); border-left: 4px solid #22c55e; border-radius: 6px; box-shadow: 0 6px 18px #0000001f; padding: 10px 14px; min-width: 260px; animation: slide .25s; }
+  .toast b { display: block; }
+  @keyframes slide { from { opacity: 0; transform: translateY(10px); } }
+
+  #layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; pointer-events: none; }
+  .mate { position: absolute; left: 0; top: 0; will-change: transform; transition: opacity .4s; }
+  .mate span { position: absolute; left: 16px; top: 18px; color: #000; font: 700 11px/1 system-ui; padding: 5px 8px; border-radius: 999px 999px 999px 3px; white-space: nowrap; }
+  .selbox { position: absolute; border: 1.5px solid; pointer-events: none; }
+  [data-build].pending { clip-path: inset(0 100% 100% 0); }
+  @media (prefers-reduced-motion: reduce) { #layer { display: none; } [data-build].pending { clip-path: none; } }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <button class="brand" id="brand" title="Home menu">
+    <svg width="22" height="22" viewBox="0 0 24 24"><circle cx="8" cy="7" r="4" fill="#714B67"/><circle cx="16.5" cy="8" r="3.2" fill="#1AD3BB"/><path d="M1.5 20c.6-4.4 3.3-7 6.5-7s5.9 2.6 6.5 7z" fill="#E46E78"/><path d="M12.5 20c.5-3.6 2.2-5.7 4.3-5.7s3.8 2.1 4.3 5.7z" fill="#F9A825"/></svg>
+    <span>Developers</span>
+  </button>
+  <button class="menu" data-view="profile">Profile</button>
+  <button class="menu" data-view="projects">Projects</button>
+  <button class="menu" data-view="activity" hidden>Activity</button>
+  <span class="sp"></span>
+  <div class="sys">
+    <a class="sysbtn" id="ghBtn" target="_blank" rel="noopener" title="GitHub profile" aria-label="GitHub profile">
+      <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0z"/></svg>
+    </a>
+    <button class="sysbtn" data-view="activity" title="Activity" aria-label="Activity" hidden>
+      <svg class="i" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="badge" id="actCount">0</span>
+    </button>
+    <span class="company">GitHub (Phong-Hai)</span>
+    <div class="me" id="me">P</div>
+  </div>
+</header>
+
+<!-- HOME MENU -->
+<section class="view home" id="v-home">
+  <div class="banner">Welcome! This portfolio is built like an Odoo 20 app. Open one to look around.</div>
+  <div class="apps" id="apps"></div>
+</section>
+
+<!-- PROFILE (employee-style form) -->
+<section class="view" id="v-profile">
+  <div class="cp">
+    <a class="btn btn-new" id="followBtn" target="_blank" rel="noopener">Follow</a>
+    <div class="crumbs"><a href="#projects" data-go="projects">Developers</a><b id="crumbName">Phong</b></div>
+    <span class="sp"></span>
+    <div class="statbtns" id="stats" data-build></div>
+    <span class="sp"></span>
+    <div class="pager"><span>1 / 1</span><button disabled aria-label="Previous">‹</button><button disabled aria-label="Next">›</button></div>
+  </div>
+  <div class="formwrap">
+    <div>
+      <div class="statusbar">
+        <a class="btn btn-primary" id="srcBtn" target="_blank" rel="noopener" data-build>View source</a>
+        <button class="btn btn-secondary" id="shareBtn" data-build>Share</button>
+        <span class="sp"></span>
+        <div class="seg" id="stage" data-build></div>
+      </div>
+      <div class="sheet" data-build>
+        <div class="head">
+          <div class="avatar" id="avatar" data-build><span>P</span></div>
+          <div class="title">
+            <h1 id="name" data-build>Phong</h1>
+            <div class="job" id="job" data-build></div>
+            <div class="line" data-build><svg class="i" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 20 4.8 4.8 4.8 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A4.8 4.8 0 0 0 5 4.8a5.2 5.2 0 0 0-1.5 3.6c0 5.2 3.1 6.4 6.1 6.7a3.4 3.4 0 0 0-.9 2.6V22"/></svg><a id="ghLink" target="_blank" rel="noopener"></a></div>
+            <div class="line" data-build><svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span id="focus"></span></div>
+            <div class="line" data-build><svg class="i" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2"/></svg><div class="tags" id="tags"></div></div>
+          </div>
+          <span class="ribbon" data-build>Odoo Developer</span>
+        </div>
+
+        <div class="nb" id="nb">
+          <button class="on" data-tab="resume">Resume</button>
+          <button data-tab="work">Work</button>
+          <button data-tab="stats">Stats</button>
+          <button data-tab="contacts">Contacts</button>
+          <button data-tab="about">About</button>
+        </div>
+        <div class="pane on" id="p-resume">
+          <div class="cols">
+            <div>
+              <div class="rtype"><b>Experience</b></div>
+              <div class="tl" id="experience"></div>
+              <div class="rtype"><b>Side projects</b></div>
+              <div class="tl" id="sideproj"></div>
+            </div>
+            <div>
+              <div class="sep">Skills <a href="#" id="toStats">Details</a></div>
+              <table class="skills"><thead><tr><th>Skill</th><th>Level</th><th></th></tr></thead><tbody id="langSkills"></tbody></table>
+              <div class="sep" style="margin-top:22px">Frameworks &amp; tools</div>
+              <div id="toolGroups"></div>
+            </div>
+          </div>
+        </div>
+        <div class="pane" id="p-work">
+          <div class="cols">
+            <div><div class="sep">Position</div><div class="grp" id="workPos"></div></div>
+            <div><div class="sep">On GitHub</div><div class="grp" id="workGh"></div></div>
+          </div>
+        </div>
+        <div class="pane" id="p-stats">
+          <div class="cols">
+            <div><div class="sep">Contribution habits</div><div class="grp" id="habits"></div></div>
+            <div><div class="sep">Repositories</div><div class="grp" id="repoStats"></div></div>
+          </div>
+        </div>
+        <div class="pane" id="p-contacts">
+          <div class="cols"><div><div class="sep">Get in touch</div><div class="grp" id="contactGrp"></div></div></div>
+        </div>
+        <div class="pane" id="p-about"><div id="about" style="max-width:68ch"></div></div>
+      </div>
+    </div>
+
+    <aside class="chatter" data-build>
+      <div class="ch-top">
+        <a class="btn btn-primary" id="msgBtn" target="_blank" rel="noopener">Send message</a>
+        <button class="btn btn-secondary" id="noteBtn">Log note</button>
+        
+      </div>
+      <div id="chat"><div class="ph">Loading…</div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- PROJECTS (kanban) -->
+<section class="view" id="v-projects">
+  <div class="cp">
+    <div class="crumbs single"><b>Projects</b></div>
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="facet" id="facet" hidden></span><input id="q" placeholder="Search..." autocomplete="off"></label>
+    <div class="pager"><span id="kpager">0 / 0</span></div>
+    <div class="views"><button class="on" title="Kanban" aria-label="Kanban"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="10" rx="1"/></svg></button><button data-view="activity" title="List" aria-label="List" hidden><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button></div>
+  </div>
+  <div class="kwrap">
+    <aside class="spanel"><h5><svg class="i" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Language</h5><div id="langFilter"></div></aside>
+    <div class="kanban" id="kanban"><div class="ph">Loading…</div></div>
+  </div>
+</section>
+
+<!-- ACTIVITY (list) -->
+<section class="view" id="v-activity">
+  <div class="cp"><div class="crumbs single"><b>Activity</b></div></div>
+  <div class="list"><table><thead><tr><th>Date</th><th>Activity</th><th>Project</th></tr></thead><tbody id="acts"></tbody></table></div>
+</section>
+
+<div id="toasts"></div>
+<div id="layer"></div>
+
+<script>
+// ================================================================== content (edit freely)
+const USER = "Phong-Hai";
+const ME = {
+  name: "Phong",
+  job: "Odoo Developer",
+  focus: "Odoo modules & business workflows",
+  tags: ["Odoo", "Python", "Django", "Laravel", "PHP", "PostgreSQL"],
+  experience: [
+    { when: "Now", title: "Odoo developer", desc: "Building Odoo modules and business workflows" },
+    { when: "Before", title: "Web apps", desc: "Django and Laravel projects" },
+  ],
+  side: [
+    { when: "Python · Flask", title: "file-converter", desc: "PDF ⇄ Word, HEIC → JPG, in the browser" },
+    { when: "Python", title: "video-downloader", desc: "Grab videos from anywhere with yt-dlp" },
+  ],
+  tools: [
+    ["Frameworks", ["Odoo", "Django", "Laravel"]],
+    ["Database", ["PostgreSQL"]],
+    ["Tools", ["Git", "PyCharm", "VS Code", "Postman", "Linux"]],
+  ],
+  about: [
+    "Hi! I'm an Odoo developer who learns by building things.",
+    "Right now I'm deep in Odoo: custom modules, business workflows, and the Python + PostgreSQL behind them.",
+    "I also build web apps with Django and Laravel, and small tools that fix my own problems.",
+  ],
+  contacts: {
+    email: "phong.hai0004@gmail.com",
+    linkedin: "https://www.linkedin.com/in/phong-hai/",
+  },
+  // Odoo-style skill levels: [skill, level, percent]
+  skills: [
+    ["Python", "Intermediate", 60],
+    ["HTML", "Intermediate", 60],
+    ["JavaScript", "Intermediate", 50],
+    ["CSS", "Intermediate", 50],
+    ["PHP", "Beginner", 30],
+  ],
+  stages: ["Learning", "Building", "Shipping"],
+  stage: "Building",
+};
+const LANG_COLORS = { Python: "#3572A5", JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26", CSS: "#663399",
+  PHP: "#4F5D95", Blade: "#f7523f", Less: "#1d365d", SCSS: "#c6538c", Shell: "#89e051", Vue: "#41b883" };
+const CARD_COLORS = ["#714B67", "#017e84", "#E46E78", "#5B899E", "#F9A825", "#3F4A7D"];
+
+// ================================================================== helpers
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const I = {
+  repo: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  fire: '<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 3 0-2 0-4-2-6-1 4-4 6-4 11 0 5 3 8 7 8z"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
+const ago = iso => {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  for (const [n, u] of [[31536000, "year"], [2592000, "month"], [86400, "day"], [3600, "hour"], [60, "minute"]])
+    if (s >= n) { const v = Math.floor(s / n); return `${v} ${u}${v > 1 ? "s" : ""} ago`; }
+  return "just now";
+};
+const fmtDate = iso => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+function toast(title, text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.innerHTML = `<b>${esc(title)}</b>${esc(text || "")}`;
+  $("#toasts").appendChild(t);
+  setTimeout(() => { t.style.transition = ".3s"; t.style.opacity = 0; setTimeout(() => t.remove(), 300); }, 2800);
+}
+const gh = path => fetch(`https://api.github.com${path}`).then(r => r.ok ? r.json() : Promise.reject(r.status));
+const GH = `https://github.com/${USER}`;
+const repoUrl = name => `https://github.com/${name.includes("/") ? name : USER + "/" + name}`;
+
+// ================================================================== static content
+$("#name").textContent = ME.name; $("#crumbName").textContent = ME.name;
+$("#job").textContent = ME.job; $("#focus").textContent = ME.focus;
+$("#ghLink").textContent = "@" + USER; $("#ghLink").href = GH;
+for (const id of ["#ghBtn", "#followBtn"]) $(id).href = GH;
+$("#srcBtn").href = `${GH}/${USER}`;
+$("#tags").innerHTML = ME.tags.map((t, i) => `<span class="tag t${(i % 7) + 1}">${esc(t)}</span>`).join("");
+const tl = items => items.map(x => `<div class="ti"><small>${esc(x.when)}</small><h4>${esc(x.title)}</h4><p>${esc(x.desc)}</p></div>`).join("");
+$("#experience").innerHTML = tl(ME.experience);
+$("#sideproj").innerHTML = tl(ME.side);
+let tagN = 0;
+$("#toolGroups").innerHTML = ME.tools.map(([g, items]) =>
+  `<div class="grp" style="margin-bottom:10px"><b>${esc(g)}</b><div class="tags">${items.map(t => `<span class="tag t${(tagN++ % 7) + 1}">${esc(t)}</span>`).join("")}</div></div>`).join("");
+$("#about").innerHTML = ME.about.map(p => `<p>${esc(p)}</p>`).join("");
+$("#langSkills").innerHTML = ME.skills.map(([k, lvl, pct]) =>
+  `<tr><td>${esc(k)}</td><td>${esc(lvl)}</td><td><div class="lvl"><i style="--w:${pct}%"></i><b>${pct} %</b></div></td></tr>`).join("");
+const C = ME.contacts;
+$("#contactGrp").innerHTML = `
+  <b>Email</b><a href="mailto:${esc(C.email)}">${esc(C.email)}</a>
+  <b>LinkedIn</b><a href="${esc(C.linkedin)}" target="_blank" rel="noopener">${esc(C.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>
+  <b>GitHub</b><a href="${GH}" target="_blank" rel="noopener">@${USER}</a>`;
+$("#msgBtn").href = "mailto:" + C.email;
+$("#workPos").innerHTML = `<b>Job title</b><span>${esc(ME.job)}</span><b>Focus</b><span>${esc(ME.focus)}</span><b>Stage</b><span id="stageTxt">${esc(ME.stage)}</span>`;
+
+function renderStage() {
+  $("#stage").innerHTML = ME.stages.map(s => `<button class="${s === ME.stage ? "on" : ""}">${esc(s)}</button>`).join("");
+  $("#stage").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (ME.stage === b.textContent) return;
+    const old = ME.stage;
+    ME.stage = b.textContent; renderStage();
+    $("#stageTxt").textContent = ME.stage;
+    addChat({ when: new Date().toISOString(), you: true,
+      html: `${esc(old)}<span class="arrow">→</span><span class="new">${esc(ME.stage)}</span> <span class="fld">(Stage)</span>` });
+    toast("Stage updated", `Now: ${ME.stage}`);
+  });
+}
+renderStage();
+$("#shareBtn").onclick = async () => {
+  const url = location.href.split("#")[0];
+  try { await navigator.clipboard.writeText(url); toast("Link copied", "Share it anywhere."); }
+  catch { toast("Share this page", url); }
+};
+$("#noteBtn").onclick = () => addChat({ when: new Date().toISOString(), you: true, html: "👋 Thanks for stopping by!" });
+
+function openTab(name) {
+  document.querySelectorAll("#nb button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + name));
+}
+document.querySelectorAll("#nb button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+$("#toStats").onclick = e => { e.preventDefault(); openTab("stats"); };
+
+// ================================================================== home menu (original icons in a flat, colourful style)
+const APPS = [
+  ["profile", "Profile", '<circle cx="24" cy="17" r="8" fill="#714B67"/><path d="M8 40c1.5-9 8-13 16-13s14.5 4 16 13z" fill="#1AD3BB"/>'],
+  ["projects", "Projects", '<rect x="8" y="10" width="14" height="28" rx="3" fill="#E46E78"/><rect x="26" y="10" width="14" height="18" rx="3" fill="#F9A825"/><rect x="26" y="31" width="14" height="7" rx="3" fill="#714B67"/>'],
+  // ["activity", "Activity", '<path d="M8 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H20l-8 7v-7a4 4 0 0 1-4-4z" fill="#017e84"/><circle cx="17" cy="20" r="2.4" fill="#fff"/><circle cx="24" cy="20" r="2.4" fill="#fff"/><circle cx="31" cy="20" r="2.4" fill="#fff"/>'],
+  ["stats", "Stats", '<rect x="9" y="24" width="7" height="15" rx="2" fill="#5B899E"/><rect x="20.5" y="15" width="7" height="24" rx="2" fill="#714B67"/><rect x="32" y="8" width="7" height="31" rx="2" fill="#F9A825"/>'],
+  ["resume", "Resume", '<rect x="11" y="7" width="26" height="34" rx="3" fill="#F9A825"/><rect x="16" y="14" width="16" height="3" rx="1.5" fill="#fff"/><rect x="16" y="21" width="16" height="3" rx="1.5" fill="#fff"/><rect x="16" y="28" width="10" height="3" rx="1.5" fill="#fff"/>'],
+  ["github", "GitHub", '<circle cx="24" cy="24" r="16" fill="#24292f"/><path d="M19 35c-6 1.8-6-3-8.5-3.6m17 7.2v-4.7a4 4 0 0 0-1.1-3.1c3.6-.4 7.4-1.8 7.4-8a6.2 6.2 0 0 0-1.7-4.3 5.8 5.8 0 0 0-.1-4.3s-1.4-.4-4.6 1.7a16 16 0 0 0-8.3 0C16.9 14.3 15.5 14.7 15.5 14.7a5.8 5.8 0 0 0-.1 4.3 6.2 6.2 0 0 0-1.7 4.3c0 6.2 3.7 7.6 7.3 8a4 4 0 0 0-1.1 3.1v4.7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'],
+];
+$("#apps").innerHTML = APPS.map(([k, label, svg]) =>
+  `<a class="app" href="${k === "github" ? GH : "#" + k}" ${k === "github" ? 'target="_blank" rel="noopener"' : ""}><span class="ico"><svg width="44" height="44" viewBox="0 0 48 48">${svg}</svg></span>${label}</a>`).join("");
+
+// ================================================================== routing
+function show(route) {
+  let view = route, tab = null;
+  if (route === "stats" || route === "resume") { view = "profile"; tab = route; }
+  if (!["home", "profile", "projects", "activity"].includes(view)) view = "profile";
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
+  document.querySelectorAll(".menu").forEach(m => m.classList.toggle("on", m.dataset.view === view));
+  if (tab) openTab(tab);
+  if (view !== "profile") finishBuild();
+  scrollTo(0, 0);
+}
+document.querySelectorAll("[data-view]").forEach(m => m.addEventListener("click", () => { location.hash = m.dataset.view; }));
+document.querySelectorAll("[data-go]").forEach(a => a.onclick = ev => { ev.preventDefault(); location.hash = a.dataset.go; });
+$("#brand").onclick = () => { location.hash = "home"; };
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+// ================================================================== chatter
+const chat = [];
+let avatarUrl = "";
+function addChat(m) { chat.unshift(m); renderChat(); }
+function renderChat() {
+  if (!chat.length) { $("#chat").innerHTML = '<div class="ph">No messages yet.</div>'; return; }
+  let html = "", lastDay = "";
+  const today = new Date().toDateString();
+  for (const m of chat) {
+    const d = new Date(m.when);
+    const day = d.toDateString() === today ? "Today" : d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; }
+    const av = m.you ? '<div class="av" style="background:#1AD3BB"></div>'
+                     : `<div class="av">${avatarUrl ? `<img src="${esc(avatarUrl)}&s=72" alt="">` : ""}</div>`;
+    html += `<div class="msg">${av}<div><div class="who"><b>${m.you ? "You" : esc(ME.name)}</b><small>${m.you ? "just now" : ago(m.when)}</small></div><div>${m.html}</div></div></div>`;
+  }
+  $("#chat").innerHTML = html;
+}
+
+// ================================================================== live data
+Promise.all([
+  gh(`/users/${USER}`).catch(() => null),
+  gh(`/users/${USER}/repos?per_page=100&sort=pushed`).catch(() => []),
+  gh(`/users/${USER}/events/public?per_page=30`).catch(() => []),
+  fetch("stats.json").then(r => r.ok ? r.json() : null).catch(() => null),
+]).then(([user, reposAll, events, S]) => {
+  const repos = reposAll.filter(r => !r.fork && r.name.toLowerCase() !== USER.toLowerCase());
+  const stars = repos.reduce((a, r) => a + r.stargazers_count, 0);
+  if (user?.avatar_url) {
+    avatarUrl = user.avatar_url;
+    $("#avatar").innerHTML = `<img src="${esc(avatarUrl)}&s=224" alt=""><span class="presence" title="Building"></span>`;
+    $("#me").innerHTML = `<img src="${esc(avatarUrl)}&s=56" alt="">`;
+  }
+
+  // smart buttons
+  const btns = [
+    ["repo", user ? user.public_repos : repos.length, "Repositories", () => { location.hash = "projects"; }],
+    ["star", stars, "Stars", () => { location.hash = "projects"; }],
+    ["users", user ? user.followers : "—", "Followers", () => window.open(`${GH}?tab=followers`, "_blank", "noopener")],
+    ["fire", S ? `${S.current_streak} days` : "—", "Streak", () => openTab("stats")],
+    ["cal", S ? S.active_days : "—", "Active days", () => openTab("stats")],
+  ];
+  $("#stats").innerHTML = btns.map(([ic, v, l], i) => `<button class="stat" data-i="${i}">${icon(ic)}<span><b>${esc(v)}</b>${esc(l)}</span></button>`).join("");
+  $("#stats").querySelectorAll("button").forEach(b => b.onclick = btns[b.dataset.i][3]);
+
+  $("#habits").innerHTML = S ? `
+    <b>Current streak</b><span>${S.current_streak} days</span>
+    <b>Longest streak</b><span>${S.longest_streak} days</span>
+    <b>Active days</b><span>${S.active_days} of the last ${S.days}</span>
+    <b>Busiest weekday</b><span>${esc(S.busiest_weekday)}</span>` : '<span class="ph">Appears after the GitHub Action runs.</span>';
+  $("#repoStats").innerHTML = `
+    <b>Public repos</b><span>${user ? user.public_repos : repos.length}</span>
+    <b>Stars earned</b><span>${stars}</span>
+    <b>Followers</b><span>${user ? user.followers : "—"}</span>
+    <b>On GitHub since</b><span>${user ? new Date(user.created_at).getFullYear() : "—"}</span>`;
+  $("#workGh").innerHTML = `<b>Username</b><a href="${GH}" target="_blank" rel="noopener">@${USER}</a>
+`;
+
+  // chatter + activity list
+  const describe = ev => {
+    const p = ev.payload || {};
+    const map = { PushEvent: "Pushed code", CreateEvent: p.ref_type === "repository" ? "Created repository" : `Created ${p.ref_type}`,
+      WatchEvent: "Starred", ForkEvent: "Forked", PullRequestEvent: `Pull request ${p.action}`, IssuesEvent: `Issue ${p.action}`,
+      IssueCommentEvent: "Commented", PublicEvent: "Made public", ReleaseEvent: "Released", DeleteEvent: `Deleted ${p.ref_type}` };
+    return { when: ev.created_at, what: map[ev.type] || ev.type.replace("Event", ""), repo: ev.repo.name.replace(USER + "/", "") };
+  };
+  let acts = events.map(describe);
+  if (!acts.length) acts = repos.map(r => ({ when: r.pushed_at, what: "Updated", repo: r.name }));
+  acts.slice(0, 10).forEach(a => chat.push({ when: a.when,
+    html: `${esc(a.what)}<span class="arrow">→</span><a href="${esc(repoUrl(a.repo))}" target="_blank" rel="noopener">${esc(a.repo)}</a>` }));
+  if (S) chat.push({ when: new Date().toISOString(), html: `<span class="new">${S.current_streak} days</span> <span class="fld">(Current streak)</span>` });
+  chat.sort((a, b) => new Date(b.when) - new Date(a.when));
+  renderChat();
+  $("#actCount").textContent = acts.length;
+  $("#acts").innerHTML = acts.map(a => `<tr><td>${fmtDate(a.when)}</td><td>${esc(a.what)}</td><td><a href="${esc(repoUrl(a.repo))}" target="_blank" rel="noopener">${esc(a.repo)}</a></td></tr>`).join("")
+    || '<tr><td colspan="3" class="ph">No activity yet.</td></tr>';
+
+  // kanban + language filter panel
+  let filterLang = null;
+  const counts = {};
+  repos.forEach(r => { const l = r.language || "Other"; counts[l] = (counts[l] || 0) + 1; });
+  function renderFilter() {
+    $("#langFilter").innerHTML = [["All", repos.length], ...Object.entries(counts)].map(([l, n]) =>
+      `<button class="${(filterLang || "All") === l ? "on" : ""}" data-l="${esc(l)}"><span>${esc(l)}</span><small>${n}</small></button>`).join("");
+    $("#langFilter").querySelectorAll("button").forEach(b => b.onclick = () => { filterLang = b.dataset.l === "All" ? null : b.dataset.l; renderFilter(); renderKanban(); });
+    $("#facet").hidden = !filterLang; $("#facet").textContent = filterLang ? `Language: ${filterLang}` : "";
+  }
+  function renderKanban() {
+    const q = $("#q").value.trim().toLowerCase();
+    const list = repos.filter(r => (!filterLang || (r.language || "Other") === filterLang) &&
+      (!q || `${r.name} ${r.description || ""} ${r.language || ""}`.toLowerCase().includes(q)));
+    $("#kpager").textContent = list.length ? `1-${list.length} / ${list.length}` : "0 / 0";
+    $("#kanban").innerHTML = list.length ? list.map((r, i) => `
+      <a class="kcard" href="${esc(r.html_url)}" target="_blank" rel="noopener">
+        <div class="kimg" style="background:${CARD_COLORS[i % CARD_COLORS.length]}">${esc(r.name[0].toUpperCase())}</div>
+        <div class="kbody">
+          <b>${esc(r.name)}</b>
+          <div class="line">${icon("code")}<span>${esc(r.language || "—")}</span></div>
+          <div class="line">${icon("star")}<span>${r.stargazers_count} star${r.stargazers_count === 1 ? "" : "s"}</span></div>
+          <div class="line">${icon("clock")}<span>Updated ${ago(r.pushed_at)}</span></div>
+          <div class="kfoot">${r.description ? "" : '<span class="ph" style="font-size:12px;margin-right:auto">No description</span>'}<span class="okbadge">Public</span></div>
+        </div>
+      </a>`).join("") : '<div class="ph">No records found.</div>';
+  }
+  $("#q").addEventListener("input", renderKanban);
+  renderFilter(); renderKanban();
+});
+
+// ================================================================== teammate cursors build the form
+const MATES = [["Maya", "#ff6b8b"], ["Leo", "#5ce1a6"], ["Iris", "#7cb8ff"], ["Theo", "#ffc857"]];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const targets = [...document.querySelectorAll("#v-profile [data-build]")];
+let building = false;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const tween = (ms, fn) => new Promise(res => {
+  const t0 = performance.now();
+  const step = now => { const t = Math.min(1, (now - t0) / ms); fn(ease(t)); t < 1 ? requestAnimationFrame(step) : res(); };
+  requestAnimationFrame(step);
+});
+function finishBuild() {
+  building = false;
+  targets.forEach(el => { el.classList.remove("pending"); el.style.clipPath = ""; });
+  document.querySelectorAll(".mate, .selbox").forEach(m => { m.style.opacity = 0; setTimeout(() => m.remove(), 400); });
+}
+async function build() {
+  const route = location.hash.slice(1);
+  if (reduce || (route && !["profile", "resume", "stats"].includes(route))) return;
+  building = true;
+  targets.forEach(el => el.classList.add("pending"));
+  const layer = $("#layer");
+  const mates = MATES.map(([name, c], i) => {
+    const el = document.createElement("div");
+    el.className = "mate";
+    el.innerHTML = `<svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1 L1 18 L5.5 13.8 L8.6 21 L11.6 19.7 L8.6 12.6 L15 12.6 Z" fill="${c}" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg><span style="background:${c}">${name}</span>`;
+    layer.appendChild(el);
+    const m = { el, c, x: innerWidth * (0.2 + 0.2 * i), y: innerHeight + scrollY + 40 };
+    el.style.transform = `translate(${m.x}px, ${m.y}px)`;
+    return m;
+  });
+  const queue = mates.map(() => []);
+  targets.forEach((el, i) => queue[i % mates.length].push(el));
+  await Promise.all(mates.map(async (m, i) => {
+    await new Promise(r => setTimeout(r, i * 200));
+    for (const el of queue[i]) {
+      if (!building) return;
+      const r = el.getBoundingClientRect();
+      const x = r.left + scrollX, y = r.top + scrollY, fx = m.x, fy = m.y;
+      await tween(380, t => { m.x = fx + (x - fx) * t; m.y = fy + (y - fy) * t; m.el.style.transform = `translate(${m.x}px, ${m.y}px)`; });
+      const box = document.createElement("div");
+      box.className = "selbox";
+      Object.assign(box.style, { left: x + "px", top: y + "px", borderColor: m.c, background: m.c + "1a" });
+      layer.appendChild(box);
+      await tween(Math.min(650, 260 + r.width * 0.35), t => {
+        if (!building) return;
+        box.style.width = r.width * t + "px"; box.style.height = r.height * t + "px";
+        m.x = x + r.width * t; m.y = y + r.height * t;
+        m.el.style.transform = `translate(${m.x}px, ${m.y}px)`;
+        const p = (1 - t) * 100;
+        el.style.clipPath = `inset(0 ${p}% ${p}% 0)`;
+      });
+      el.classList.remove("pending"); el.style.clipPath = "";
+      box.style.transition = "opacity .4s"; box.style.opacity = 0; setTimeout(() => box.remove(), 400);
+    }
+    await new Promise(r => setTimeout(r, 700));
+    m.el.style.opacity = 0;
+  }));
+  if (building) toast("Record saved", "Click around: tabs, stage, smart buttons.");
+  finishBuild();
+}
+
+show(location.hash.slice(1) || "profile");
+addEventListener("load", () => setTimeout(build, 250));
+</script>
+</body>
+</html>
